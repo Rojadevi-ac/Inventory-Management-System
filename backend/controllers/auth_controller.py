@@ -1,4 +1,4 @@
-from flask import jsonify, request
+from flask import current_app, jsonify, request
 
 from services.auth_service import (
     authenticate_user, create_user, delete_user,
@@ -15,7 +15,11 @@ def login():
     if not email or not password:
         return jsonify({"error": "Email and password are required"}), 400
 
-    user, error = authenticate_user(email, password)
+    try:
+        user, error = authenticate_user(email, password)
+    except Exception:
+        current_app.logger.exception("Login failed while contacting the database")
+        return jsonify({"error": "Login service is temporarily unavailable. Please try again shortly."}), 503
     if error:
         return jsonify({"error": error}), 401
 

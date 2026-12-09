@@ -63,7 +63,8 @@ export function clearAPICache() {
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 export const authAPI = {
-  login: (data) => api.post('/auth/login', data),
+  // Give the backend's bounded connection retries time to wake a cold database.
+  login: (data) => api.post('/auth/login', data, { timeout: 30000 }),
 
   register: (data) => api.post('/auth/register', data),
 

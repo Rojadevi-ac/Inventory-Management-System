@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { ToastContainer } from 'react-toastify'
@@ -8,18 +8,19 @@ import './index.css'
 import { LanguageProvider } from './context/LanguageContext'
 import { TimezoneProvider } from './context/TimezoneContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import Products from './pages/Products'
-import Categories from './pages/Categories'
-import ArchivedProducts from './pages/ArchivedProducts'
-import Inventory from './pages/Inventory'
-import Purchases from './pages/Purchases'
-import Orders from './pages/Orders'
-import Suppliers from './pages/Suppliers'
-import SupplierIssues from './pages/SupplierIssues'
-import Staff from './pages/Staff'
-import Settings from './pages/Settings'
+
+const Login = lazy(() => import('./pages/Login'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Products = lazy(() => import('./pages/Products'))
+const Categories = lazy(() => import('./pages/Categories'))
+const ArchivedProducts = lazy(() => import('./pages/ArchivedProducts'))
+const Inventory = lazy(() => import('./pages/Inventory'))
+const Purchases = lazy(() => import('./pages/Purchases'))
+const Orders = lazy(() => import('./pages/Orders'))
+const Suppliers = lazy(() => import('./pages/Suppliers'))
+const SupplierIssues = lazy(() => import('./pages/SupplierIssues'))
+const Staff = lazy(() => import('./pages/Staff'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 // Initialize theme on boot
 const savedTheme = localStorage.getItem('ims_theme') || 'dark'
@@ -34,6 +35,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <LanguageProvider>
       <TimezoneProvider>
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <Suspense fallback={(
+            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-dark-900">
+              <div className="w-8 h-8 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" role="status" aria-label="Loading" />
+            </div>
+          )}>
           <Routes>
             {/* Public routes — ONLY LOGIN */}
             <Route path="/login" element={<Login />} />
@@ -58,6 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             {/* Catch-all */}
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
+          </Suspense>
 
           {/* Centered Toast Notifications */}
           <ToastContainer

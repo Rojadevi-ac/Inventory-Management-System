@@ -40,7 +40,7 @@ if "://" in DB_HOST:
 DB_KEEP_ALIVE_INTERVAL = int(os.getenv("DB_KEEP_ALIVE_INTERVAL", "600"))  # 10 minutes default
 
 
-def get_connection(max_retries=5, retry_delay=3):
+def get_connection(max_retries=3, retry_delay=1):
     """Establishes MySQL DB connection with automatic retry & backoff for serverless/cloud DBs."""
     last_exception = None
 
@@ -54,9 +54,11 @@ def get_connection(max_retries=5, retry_delay=3):
                 "port": DB_PORT,
                 "cursorclass": DictCursor,
                 "autocommit": False,
-                "connect_timeout": 15,
-                "read_timeout": 15,
-                "write_timeout": 15,
+                # Keep each attempt bounded so a sleeping cloud database can
+                # recover without outlasting the API client's request timeout.
+                "connect_timeout": 5,
+                "read_timeout": 10,
+                "write_timeout": 10,
                 "init_command": "SET time_zone = '+00:00'",
             }
 
@@ -176,9 +178,6 @@ def start_db_keep_alive():
         thread.start()
 
 
-# Initialize db indexes and start keep-alive thread on boot
-try:
-    ensure_db_indexes()
-    start_db_keep_alive()
-except Exception as boot_err:
-    print(f"[DB Initialization Warning] {boot_err}")
+# Database maintenance is intentionally explicit. Running schema/index changes
+# and rewriting the demo account during module import made every app worker wait
+# for the database before it could serve even the login page.

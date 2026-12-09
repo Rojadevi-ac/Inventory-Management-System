@@ -20,7 +20,7 @@ export default function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!form.email.trim() || !form.password.trim()) {
+    if (!form.email.trim() || !form.password) {
       toast.warning('Please enter both email address and password')
       return
     }
@@ -29,7 +29,7 @@ export default function Login() {
     try {
       const res = await authAPI.login({
         email: form.email.trim(),
-        password: form.password.trim(),
+        password: form.password,
       })
       if (res.data && res.data.token && res.data.user) {
         login(res.data.token, res.data.user)
